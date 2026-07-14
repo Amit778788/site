@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winners - FF CS TOURNAMENT</title>
+  <style>
+    body{margin:0;font-family:Arial,sans-serif;background:#06070d;color:#eef2ff}
+    a{text-decoration:none;color:inherit}
+    .wrap{padding:90px 6vw 50px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .card{background:rgba(18,22,35,.75);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px);border-radius:22px;padding:20px}
+    .nav{position:fixed;top:0;left:0;right:0;padding:16px 6vw;background:rgba(5,7,13,.75);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.12)}
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="/">← Home</a></div>
+  <div class="wrap">
+    <h1>Winner Board</h1>
+    <div class="grid">
+      {% for w in winners %}
+      <div class="card">
+        <h2>{{ w.name }}</h2>
+        <p>UID: {{ w.uid }}</p>
+        <p>Prize: {{ w.prize }}</p>
+        <p>Tournament ID: {{ w.tournament_id }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>

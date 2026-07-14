@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Panel - FF CS TOURNAMENT</title>
+  <style>
+    body{margin:0;font-family:Arial,sans-serif;background:#06070d;color:#eef2ff}
+    .wrap{padding:90px 6vw 50px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+    .card{background:rgba(18,22,35,.75);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px);border-radius:22px;padding:20px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>My Tournament</h1>
+    <div class="grid">
+      {% for r in regs %}
+      <div class="card">
+        <h3>Tournament #{{ r.tournament_id }}</h3>
+        <p>Player: {{ r.player_name }}</p>
+        <p>UID: {{ r.game_uid }}</p>
+        <p>Payment: {{ r.payment_status }}</p>
+        <p>Room: {{ r.room_status }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>

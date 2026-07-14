@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FF CS TOURNAMENT</title>
+  <meta name="description" content="Professional Free Fire Custom Tournament Website">
+  <style>
+    :root{
+      --bg:#06070d;
+      --card:rgba(16,20,32,.72);
+      --line:rgba(255,255,255,.12);
+      --text:#eef2ff;
+      --muted:#a8b3cf;
+      --accent:#ff3b3b;
+      --accent2:#ff9a1f;
+      --good:#18d26e;
+      --warn:#ffcc00;
+      --bad:#ff5f5f;
+      --shadow:0 18px 50px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+      min-height:100vh;
+    }
+    a{text-decoration:none;color:inherit}
+    button,input{font:inherit}
+    .bg-video-wrap{
+      position:fixed;
+      inset:0;
+      z-index:-3;
+      overflow:hidden;
+    }
+    .bg-video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      filter:brightness(.28) saturate(1.15);
+      transform:scale(1.04);
+    }
+    .bg-overlay{
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at top left, rgba(255,59,59,.22), transparent 30%),
+        radial-gradient(circle at top right, rgba(255,154,31,.18), transparent 26%),
+        linear-gradient(to bottom, rgba(6,7,13,.18), rgba(6,7,13,.92));
+    }
+    .particles{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:-2;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.08) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 25%, rgba(255,255,255,.07) 0 1.8px, transparent 3px),
+        radial-gradient(circle at 40% 70%, rgba(255,255,255,.05) 0 1.6px, transparent 3px),
+        radial-gradient(circle at 70% 80%, rgba(255,255,255,.06) 0 2px, transparent 3px);
+      animation: drift 18s linear infinite;
+      opacity:.55;
+    }
+    @keyframes drift{
+      from{transform:translateY(0)}
+      to{transform:translateY(-40px)}
+    }
+    .navbar{
+      position:fixed;
+      top:0;left:0;right:0;
+      z-index:60;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      padding:14px 6vw;
+      background:rgba(5,7,13,.62);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--line);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:900;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+    .brand-badge{
+      width:40px;height:40px;border-radius:14px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      box-shadow:0 10px 30px rgba(255,59,59,.35);
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-weight:900;
+    }
+    .navbar nav{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .navlink{
+      padding:10px 14px;
+      border-radius:14px;
+      color:var(--text);
+      border:1px solid transparent;
+      transition:.25s ease;
+    }
+    .navlink:hover{
+      background:rgba(255,255,255,.08);
+      border-color:var(--line);
+      transform:translateY(-1px);
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:12px 18px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      cursor:pointer;
+      transition:.25s ease;
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      box-shadow:var(--shadow);
+      user-select:none;
+    }
+    .btn:hover{
+      transform:translateY(-3px) scale(1.01);
+      box-shadow:0 20px 40px rgba(0,0,0,.35);
+    }
+    .primary{
+      border:none;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;
+      box-shadow:0 12px 35px rgba(255,59,59,.28);
+    }
+    .success{
+      background:linear-gradient(135deg,#19c56b,#12a955);
+      border:none;
+      color:#fff;
+    }
+    .outline{
+      background:transparent;
+    }
+    .section{
+      padding:92px 6vw;
+      position:relative;
+    }
+    .hero{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+    }
+    .hero-grid{
+      width:100%;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:24px;
+      align-items:center;
+    }
+    .hero-content{
+      max-width:760px;
+    }
+    .badge,.mode,.status-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:7px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      color:#fff;
+      font-size:.88rem;
+      backdrop-filter:blur(12px);
+    }
+    .hero h1{
+      font-size:clamp(2.7rem,6vw,5.4rem);
+      line-height:1.02;
+      margin:18px 0;
+      letter-spacing:-.02em;
+    }
+    .hero p{
+      color:var(--muted);
+      max-width:640px;
+      font-size:1.03rem;
+      line-height:1.7;
+    }
+    .hero-actions{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-top:28px;
+    }
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+      margin-top:30px;
+    }
+    .stats div,.card,.glass{
+      background:var(--card);
+      border:1px solid var(--line);
+      backdrop-filter:blur(18px);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+    }
+    .stats div{
+      padding:18px;
+      text-align:center;
+    }
+    .stats h3{
+      font-size:2rem;
+      margin-bottom:6px;
+    }
+    .stats p,.meta,.subtle{
+      color:var(--muted);
+    }
+    .hero-panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:24px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(18px);
+    }
+    .hero-panel .line{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 0;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color:#fff;
+    }
+    .hero-panel .line:last-child{border-bottom:none}
+    .hero-panel strong{color:#fff}
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:20px;
+      flex-wrap:wrap;
+    }
+    .section-head h2{
+      font-size:clamp(1.5rem,2.6vw,2.2rem);
+    }
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+      gap:18px;
+    }
+    .card{
+      padding:20px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-40% auto auto -40%;
+      width:180px;
+      height:180px;
+      background:radial-gradient(circle, rgba(255,59,59,.17), transparent 60%);
+      pointer-events:none;
+    }
+    .card-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+    }
+    .card h3{
+      font-size:1.15rem;
+      line-height:1.35;
+    }
+    .tcode{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:14px;
+      background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.08);
+      font-family:monospace;
+      word-break:break-all;
+    }
+    .meta{
+      display:flex;
+      justify-content:space-between;
+      margin:14px 0;
+      gap:10px;
+    }
+    .slots{
+      font-size:1.02rem;
+      font-weight:800;
+      margin:10px 0;
+      color:#fff;
+    }
+    .countdown{
+      margin:12px 0;
+      font-weight:800;
+      color:#fff;
+    }
+    .card-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    .pill-row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .tiny{
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      font-size:.8rem;
+      color:#fff;
+    }
+    .my-tournament .card{
+      border-left:3px solid var(--good);
+    }
+    .empty{
+      padding:20px;
+      color:var(--muted);
+      border:1px dashed rgba(255,255,255,.15);
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+    }
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.75);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:100;
+      backdrop-filter:blur(8px);
+    }
+    .modal.show{display:flex}
+    .modal-box{
+      width:min(92vw,480px);
+      background:#0f1320;
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:24px;
+      position:relative;
+      box-shadow:0 30px 80px rgba(0,0,0,.55);
+    }
+    .modal-box h2{margin-bottom:10px}
+    .modal-box p,.modal-box label{color:var(--muted)}
+    .modal-box input{
+      width:100%;
+      padding:14px 16px;
+      margin-top:10px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:#151a2a;
+      color:#fff;
+      outline:none;
+    }
+    .modal-box input:focus{
+      border-color:rgba(255,154,31,.5);
+      box-shadow:0 0 0 3px rgba(255,154,31,.12);
+    }
+    .close{
+      position:absolute;
+      top:12px;
+      right:14px;
+      background:transparent;
+      border:none;
+      color:#fff;
+      font-size:30px;
+      cursor:pointer;
+      line-height:1;
+    }
+    .qr{
+      width:100%;
+      max-width:280px;
+      display:block;
+      margin:14px auto;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .payment-note{
+      text-align:center;
+      margin-top:10px;
+      font-size:1rem;
+      color:#fff;
+      line-height:1.6;
+    }
+    .payment-note strong{color:#ffd86b}
+    .loader{
+      position:fixed;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      align-items:center;
+      justify-content:center;
+      background:#06070d;
+      z-index:999;
+    }
+    .loader-ring{
+      width:72px;
+      height:72px;
+      border-radius:50%;
+      border:4px solid rgba(255,255,255,.12);
+      border-top-color:var(--accent);
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .footer{
+      padding:30px 6vw 40px;
+      color:var(--muted);
+      border-top:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.12);
+      backdrop-filter:blur(10px);
+    }
+    @media (max-width:980px){
+      .hero-grid{grid-template-columns:1fr}
+    }
+    @media (max-width:768px){
+      .navbar{flex-direction:column;align-items:flex-start}
+      .navbar nav{justify-content:flex-start}
+      .section{padding:82px 4vw}
+      .hero{min-height:auto;padding-top:130px}
+      .stats{grid-template-columns:1fr}
+      .modal-box{padding:20px}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loader" id="loader">
+    <div class="loader-ring"></div>
+    <p>Loading FF CS Tournament...</p>
+  </div>
+
+  <div class="bg-video-wrap">
+    <video autoplay muted loop playsinline class="bg-video">
+      <source src="{{ url_for('static', filename='images/hero.mp4') }}" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+  </div>
+  <div class="particles"></div>
+
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-badge">FF</div>
+      <span>FF CS TOURNAMENT</span>
+    </div>
+    <nav>
+      <a href="/" class="navlink">Home</a>
+      <a href="/tournament" class="navlink">Tournament</a>
+      <a href="/winners" class="navlink">Winners</a>
+      <a href="/rules" class="navlink">Rules</a>
+      <a href="/contact" class="navlink">Contact</a>
+      <a href="/tournament" class="btn primary">Play Now</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <span class="badge">Premium Gaming Experience</span>
+          <h1>Free Fire Custom Tournament</h1>
+          <p>
+            Stylish custom room tournaments, live tournament IDs, QR payment flow, owner approval, room access, winners, and a proper My Tournament system.
+          </p>
+          <div class="hero-actions">
+            <a href="#tournaments" class="btn primary">Join Tournament</a>
+            <a href="/rules" class="btn outline">View Rules</a>
+            <a href="/contact" class="btn outline">Contact Owner</a>
+          </div>
+          <div class="stats">
+            <div><h3 id="liveCounter">{{ live_count or 0 }}</h3><p>Approved Players</p></div>
+            <div><h3 id="tournamentCount">0</h3><p>Live Matches</p></div>
+            <div><h3 id="winnerCount">{{ winners|length }}</h3><p>Winners</p></div>
+          </div>
+        </div>
+
+        <aside class="hero-panel">
+          <div class="line"><span>Status</span><strong>Online</strong></div>
+          <div class="line"><span>Mode</span><strong>Custom Rooms</strong></div>
+          <div class="line"><span>Payment</span><strong>QR + Owner Approval</strong></div>
+          <div class="line"><span>Room Access</span><strong>Approved Users Only</strong></div>
+          <div class="line"><span>Support</span><strong>Telegram Connected</strong></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="tournaments">
+      <div class="section-head">
+        <h2>Today Tournaments</h2>
+        <a href="/tournament" class="btn outline">View All</a>
+      </div>
+
+      <div class="cards" id="tournamentGrid">
+        {% for t in tournaments %}
+        {% set reg = t.registrations|selectattr("telegram_username", "equalto", request.args.get("u", ""))|list|first if request.args.get("u") else none %}
+        <div class="card tournament-card" data-id="{{ t.id }}" data-code="{{ t.tournament_code }}" data-fee="{{ t.entry_fee }}">
+          <div class="card-top">
+            <div>
+              <h3>{{ t.title }}</h3>
+              <div class="pill-row">
+                <span class="mode">{{ t.mode }}</span>
+                <span class="tiny">ID: {{ t.tournament_code }}</span>
+              </div>
+            </div>
+            <span class="status-pill">{{ t.status }}</span>
+          </div>
+
+          <div class="tcode">Tournament ID: {{ t.tournament_code }}</div>
+
+          <div class="meta">
+            <span>Entry ₹{{ t.entry_fee }}</span>
+            <span>Win ₹{{ t.win_prize }}</span>
+          </div>
+
+          <div class="slots">{{ t.slots_filled }}/{{ t.slots_total }} Slots</div>
+
+          <div class="countdown" data-end="{{ t.countdown_end.isoformat() if t.countdown_end else '' }}"></div>
+
+          <div class="card-actions">
+            <button class="btn primary joinBtn"
+              data-id="{{ t.id }}"
+              data-title="{{ t.title }}"
+              data-fee="{{ t.entry_fee }}"
+              data-code="{{ t.tournament_code }}">
+              Join
+            </button>
+            <a href="/tournament" class="btn outline">Details</a>
+          </div>
+
+          <div class="subtle" style="margin-top:12px">
+            Join karo, payment submit karo, owner approve karega, phir room access milega.
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section my-tournament">
+      <div class="section-head">
+        <h2>My Tournament</h2>
+        <span class="subtle">Approved users only</span>
+      </div>
+
+      <div id="myTournamentGrid" class="cards">
+        <div class="empty">Apna Telegram username enter karke join karne ke baad yahan approved tournament dikhaya ja sakta hai.</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Winners</h2>
+        <a href="/winners" class="btn outline">All Winners</a>
+      </div>
+      <div class="cards">
+        {% for w in winners %}
+        <div class="card winner-card">
+          <h3>{{ w.name }}</h3>
+          <div class="pill-row">
+            <span class="tiny">UID: {{ w.uid }}</span>
+            <span class="tiny">Prize: {{ w.prize }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>FF CS TOURNAMENT • Stylish custom room system</div>
+  </footer>
+
+  <div class="modal" id="joinModal">
+    <div class="modal-box">
+      <button class="close" onclick="closeJoinModal()">×</button>
+      <h2>Join Tournament</h2>
+      <p id="joinTitle"></p>
+      <p id="joinCode"></p>
+      <form id="joinForm">
+        <input type="hidden" id="tournament_id">
+        <input type="hidden" id="tournament_fee">
+        <input type="text" id="player_name" placeholder="Game Name / Player Name" required>
+        <input type="text" id="game_uid" placeholder="Game ID / UID" required>
+        <input type="text" id="telegram_username" placeholder="Telegram Username" required>
+        <input type="text" id="phone" placeholder="Phone Optional">
+        <button class="btn primary" type="submit" style="width:100%;margin-top:12px">Submit</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="payModal">
+    <div class="modal-box">
+      <button class="close" onclick="closePayModal()">×</button>
+      <h2>Payment</h2>
+      <p id="payAmount" style="margin-bottom:6px"></p>
+      <p class="subtle">QR scan karke payment karo, phir Done dabao.</p>
+      <img src="{{ url_for('static', filename='images/qr.jpeg') }}" class="qr" alt="QR">
+      <div class="payment-note">
+        <strong>Pay Now</strong> <span id="payNowText"></span><br>
+        Join this custom room ka payment complete karke owner approval ka wait karo.
+      </div>
+      <button class="btn success" id="donePayBtn" style="width:100%;margin-top:16px">Done</button>
+    </div>
+  </div>
+
+  <div class="modal" id="messageModal">
+    <div class="modal-box">
+      <button class="close" onclick="closeMessageModal()">×</button>
+      <h2>Notification</h2>
+      <p id="messageText"></p>
+      <button class="btn primary" onclick="closeMessageModal()" style="width:100%;margin-top:16px">Okay</button>
+    </div>
+  </div>
+
+  <script>
+    const joinModal = document.getElementById("joinModal");
+    const payModal = document.getElementById("payModal");
+    const messageModal = document.getElementById("messageModal");
+    let currentRegistrationId = null;
+
+    window.addEventListener("load", () => {
+      const loader = document.getElementById("loader");
+      if (loader) setTimeout(() => loader.style.display = "none", 800);
+    });
+
+    function openJoinModal(id, title, fee, code) {
+      document.getElementById("tournament_id").value = id;
+      document.getElementById("tournament_fee").value = fee;
+      document.getElementById("joinTitle").innerText = title;
+      document.getElementById("joinCode").innerText = "Tournament ID: " + code;
+      joinModal.classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeJoinModal() {
+      joinModal.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+
+    function openPayModal(fee) {
+      document.getElementById("payAmount").innerText = "Amount: ₹" + fee;
+      document.getElementById("payNowText").innerText = "₹" + fee;
+      payModal.classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closePayModal() {
+      payModal.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+
+    function openMessage(text) {
+      document.getElementById("messageText").innerText = text;
+      messageModal.classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeMessageModal() {
+      messageModal.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".joinBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        openJoinModal(btn.dataset.id, btn.dataset.title, btn.dataset.fee, btn.dataset.code);
+      });
+    });
+
+    document.getElementById("joinForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        tournament_id: document.getElementById("tournament_id").value,
+        player_name: document.getElementById("player_name").value,
+        game_uid: document.getElementById("game_uid").value,
+        telegram_username: document.getElementById("telegram_username").value,
+        phone: document.getElementById("phone").value
+      };
+
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      openMessage(data.message || "Done");
+
+      if (data.ok) {
+        currentRegistrationId = data.registration_id;
+        closeJoinModal();
+        setTimeout(() => openPayModal(document.getElementById("tournament_fee").value), 400);
+      }
+    });
+
+    document.getElementById("donePayBtn")?.addEventListener("click", async () => {
+      if (!currentRegistrationId) {
+        openMessage("Registration not found");
+        return;
+      }
+
+      const amount = document.getElementById("tournament_fee").value;
+      const res = await fetch("/api/payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          registration_id: currentRegistrationId,
+          amount: amount,
+          txn_ref: "",
+          proof_image: ""
+        })
+      });
+
+      const data = await res.json();
+      openMessage(data.message || "Payment submitted");
+      closePayModal();
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target.id === "joinModal") closeJoinModal();
+      if (e.target.id === "payModal") closePayModal();
+      if (e.target.id === "messageModal") closeMessageModal();
+    });
+
+    document.querySelectorAll(".countdown").forEach(el => {
+      const end = el.dataset.end;
+      if (!end) {
+        el.textContent = "Coming Soon";
+        return;
+      }
+      const tick = () => {
+        const diff = new Date(end) - new Date();
+        if (diff <= 0) {
+          el.textContent = "Started / Ended";
+          return;
+        }
+        const h = Math.floor(diff / 36e5);
+        const m = Math.floor((diff % 36e5) / 6e4);
+        const s = Math.floor((diff % 6e4) / 1000);
+        el.textContent = `${h}h ${m}m ${s}s left`;
+      };
+      tick();
+      setInterval(tick, 1000);
+    });
+
+    async function loadMyTournament() {
+      const user = prompt("Apna Telegram username enter karo jisse join kiya tha:");
+      if (!user) return;
+      const res = await fetch("/api/notifications/" + encodeURIComponent(user));
+      const data = await res.json();
+      const grid = document.getElementById("myTournamentGrid");
+
+      if (!data.length) {
+        grid.innerHTML = '<div class="empty">Koi notification ya approved tournament nahi mila.</div>';
+        return;
+      }
+
+      grid.innerHTML = data.map(n => `
+        <div class="card">
+          <h3>My Tournament Update</h3>
+          <div class="pill-row">
+            <span class="tiny">${n.read_status}</span>
+          </div>
+          <p style="margin-top:12px;color:#cfd7f7;line-height:1.6">${n.message}</p>
+        </div>
+      `).join("");
+    }
+
+    setTimeout(() => {
+      const total = document.querySelectorAll(".tournament-card").length;
+      document.getElementById("tournamentCount").innerText = total;
+    }, 300);
+
+    loadMyTournament();
+  </script>
+</body>
+</html>
